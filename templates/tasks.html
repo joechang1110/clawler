@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任務列表 - 智能網頁爬蟲系統</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🕷️ 智能網頁爬蟲系統</h1>
+            <p class="subtitle">任務管理中心</p>
+        </header>
+
+        <nav>
+            <a href="/">新增任務</a>
+            <a href="/tasks" class="active">任務列表</a>
+        </nav>
+
+        <div class="card">
+            <h2>所有任務</h2>
+            
+            {% if tasks %}
+                <div class="table-container">
+                    <table class="tasks-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>網址</th>
+                                <th>狀態</th>
+                                <th>產品數</th>
+                                <th>建立時間</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr>
+                                <td><strong>#{{ task.id }}</strong></td>
+                                <td class="url-cell">
+                                    <a href="{{ task.url }}" target="_blank" class="url-link">
+                                        {{ task.url[:50] }}{% if task.url|length > 50 %}...{% endif %}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ task.status }}">
+                                        {% if task.status == 'pending' %}⏳ 等待中
+                                        {% elif task.status == 'running' %}🔄 執行中
+                                        {% elif task.status == 'completed' %}✅ 完成
+                                        {% elif task.status == 'failed' %}❌ 失敗
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td><strong>{{ task.total_items }}</strong> 個</td>
+                                <td>{{ task.created_at[:19] }}</td>
+                                <td class="actions-cell">
+                                    <a href="/task/{{ task.id }}" class="btn-small">查看</a>
+                                    {% if task.status == 'completed' and task.csv_filename %}
+                                        <a href="/download/{{ task.id }}" class="btn-small btn-download">下載CSV</a>
+                                    {% endif %}
+                                    <form method="POST" action="/task/{{ task.id }}/delete" style="display:inline" onsubmit="return confirm('確定要刪除任務 #{{ task.id }} 嗎？此操作無法復原。')">
+                                        <button type="submit" class="btn-small btn-delete">刪除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>📭 目前沒有任何任務</p>
+                    <a href="/" class="btn-primary">建立第一個任務</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="stats-card">
+            <h3>📊 統計資訊</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">{{ tasks|length }}</div>
+                    <div class="stat-label">總任務數</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">
+                        {{ tasks|selectattr('status', 'equalto', 'completed')|list|length }}
+                    </div>
+                    <div class="stat-label">已完成</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">
+                        {{ tasks|selectattr('status', 'equalto', 'running')|list|length }}
+                    </div>
+                    <div class="stat-label">執行中</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">
+                        {{ tasks|map(attribute='total_items')|sum }}
+                    </div>
+                    <div class="stat-label">總產品數</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Smart Web Scraper v1.0</p>
+    </footer>
+</body>
+</html>

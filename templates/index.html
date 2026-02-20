@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能網頁爬蟲系統</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🕷️ 智能網頁爬蟲系統</h1>
+            <p class="subtitle">自動識別網頁結構，智能提取產品資訊</p>
+        </header>
+
+        <nav>
+            <a href="/" class="active">新增任務</a>
+            <a href="/tasks">任務列表</a>
+        </nav>
+
+        <div class="card">
+            <h2>新增爬取任務</h2>
+            
+            <form action="/submit" method="POST" class="scraper-form">
+                <div class="form-group">
+                    <label for="url">目標網址 *</label>
+                    <input 
+                        type="text" 
+                        id="url" 
+                        name="url" 
+                        placeholder="https://example.com/products" 
+                        required
+                        autocomplete="off"
+                    >
+                    <small>請輸入完整的產品列表頁面網址</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="max_pages">最大抓取頁數</label>
+                    <input 
+                        type="number" 
+                        id="max_pages" 
+                        name="max_pages" 
+                        value="10" 
+                        min="1" 
+                        max="100"
+                    >
+                    <small>建議設定 10-30 頁，避免執行時間過長</small>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    🚀 開始爬取
+                </button>
+            </form>
+        </div>
+
+        <div class="features">
+            <h3>✨ 系統特色</h3>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">🧠</div>
+                    <h4>智能識別</h4>
+                    <p>自動分析網頁結構，識別產品容器與資訊</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📄</div>
+                    <h4>多頁爬取</h4>
+                    <p>自動尋找並點擊「下一頁」按鈕，抓取多頁資料</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">💾</div>
+                    <h4>CSV 匯出</h4>
+                    <p>自動產生 CSV 檔案，可直接下載使用</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <h4>背景執行</h4>
+                    <p>任務在背景執行，不阻塞網頁操作</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>📋 資料欄位說明</h3>
+            <table class="info-table">
+                <tr>
+                    <th>欄位</th>
+                    <th>說明</th>
+                    <th>範例</th>
+                </tr>
+                <tr>
+                    <td><strong>SKU</strong></td>
+                    <td>產品編號/貨號</td>
+                    <td>106565, ABC-123</td>
+                </tr>
+                <tr>
+                    <td><strong>商品名稱</strong></td>
+                    <td>產品完整名稱</td>
+                    <td>16 AWG 4 conductors SJOOW...</td>
+                </tr>
+                <tr>
+                    <td><strong>單價</strong></td>
+                    <td>產品價格</td>
+                    <td>$0.95/ft, NT$1,200</td>
+                </tr>
+                <tr>
+                    <td><strong>URL</strong></td>
+                    <td>產品詳細頁面連結</td>
+                    <td>https://example.com/product/123</td>
+                </tr>
+                <tr>
+                    <td><strong>圖片URL</strong></td>
+                    <td>產品圖片連結</td>
+                    <td>https://example.com/images/123.jpg</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <p>Smart Web Scraper v1.0 | Powered by Flask + Selenium + BeautifulSoup</p>
+    </footer>
+</body>
+</html>

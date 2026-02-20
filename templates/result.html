@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任務 #{{ task.id }} - 智能網頁爬蟲系統</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🕷️ 智能網頁爬蟲系統</h1>
+            <p class="subtitle">任務詳情</p>
+        </header>
+
+        <nav>
+            <a href="/">新增任務</a>
+            <a href="/tasks">任務列表</a>
+        </nav>
+
+        <div class="card">
+            <h2>任務 #{{ task.id }}</h2>
+            
+            <div class="task-info">
+                <div class="info-row">
+                    <span class="info-label">目標網址:</span>
+                    <a href="{{ task.url }}" target="_blank" class="url-link">{{ task.url }}</a>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">狀態:</span>
+                    <span class="status-badge status-{{ task.status }}">
+                        {% if task.status == 'pending' %}⏳ 等待中
+                        {% elif task.status == 'running' %}🔄 執行中
+                        {% elif task.status == 'completed' %}✅ 完成
+                        {% elif task.status == 'failed' %}❌ 失敗
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">產品數量:</span>
+                    <strong>{{ task.total_items }}</strong> 個
+                </div>
+                <div class="info-row">
+                    <span class="info-label">建立時間:</span>
+                    {{ task.created_at }}
+                </div>
+                {% if task.started_at %}
+                <div class="info-row">
+                    <span class="info-label">開始時間:</span>
+                    {{ task.started_at }}
+                </div>
+                {% endif %}
+                {% if task.finished_at %}
+                <div class="info-row">
+                    <span class="info-label">完成時間:</span>
+                    {{ task.finished_at }}
+                </div>
+                {% endif %}
+                {% if task.error_message %}
+                <div class="info-row error-row">
+                    <span class="info-label">錯誤訊息:</span>
+                    {{ task.error_message }}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if task.status == 'running' %}
+                <div class="loading-box">
+                    <div class="spinner"></div>
+                    <p>正在執行爬取任務，請稍候...</p>
+                    <p id="status-message">已抓取 <strong id="item-count">{{ task.total_items }}</strong> 個產品</p>
+                </div>
+                <script>
+                    // 定期更新任務狀態
+                    function updateStatus() {
+                        fetch('/task/{{ task.id }}/status')
+                            .then(response => response.json())
+                            .then(data => {
+                                document.getElementById('item-count').textContent = data.total_items;
+                                
+                                if (data.status === 'completed' || data.status === 'failed') {
+                                    // 任務完成，重新載入頁面
+                                    setTimeout(() => {
+                                        window.location.reload();
+                                    }, 1000);
+                                }
+                            })
+                            .catch(error => console.error('Error:', error));
+                    }
+                    
+                    // 每 3 秒更新一次
+                    setInterval(updateStatus, 3000);
+                </script>
+            {% endif %}
+
+            {% if task.status == 'completed' and task.csv_filename %}
+                <div class="download-box">
+                    <a href="/download/{{ task.id }}" class="btn-download-large">
+                        💾 下載 CSV 檔案
+                    </a>
+                    <p class="download-info">檔案名稱: {{ task.csv_filename }}</p>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if products %}
+            <div class="card">
+                <h3>📦 產品預覽 (前 50 筆)</h3>
+                <div class="table-container">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>商品名稱</th>
+                                <th>單價</th>
+                                <th>連結</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products[:50] %}
+                            <tr>
+                                <td><code>{{ product.sku }}</code></td>
+                                <td>{{ product.name }}</td>
+                                <td><strong>{{ product.price }}</strong></td>
+                                <td>
+                                    {% if product.url %}
+                                        <a href="{{ product.url }}" target="_blank" class="btn-small">查看</a>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if products|length > 50 %}
+                    <p class="note">⚠️ 僅顯示前 50 筆資料，請下載完整 CSV 檔案查看全部 {{ products|length }} 筆資料</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="actions">
+            <a href="/tasks" class="btn-secondary">← 返回任務列表</a>
+            <a href="/" class="btn-primary">新增任務</a>
+        </div>
+    </div>
+
+    <footer>
+        <p>Smart Web Scraper v1.0</p>
+    </footer>
+</body>
+</html>
